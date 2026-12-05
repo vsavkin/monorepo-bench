@@ -2,6 +2,31 @@
   "name": "@org/shop-e2e",
   "version": "0.0.1",
   "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "@org/api"
+    ],
+    "targets": {
+      "e2e-serve": {
+        "executor": "nx:run-commands",
+        "continuous": true,
+        "dependsOn": [
+          "^build"
+        ],
+        "readyWhen": {
+          "command": "curl -fs --max-time 2 -o /dev/null http://localhost:3333/api/products && curl -fs --max-time 2 -o /dev/null http://localhost:4200",
+          "timeout": 60000
+        },
+        "options": {
+          "commands": [
+            "npm run serve --workspace=@org/api",
+            "npm run preview --workspace=@org/shop -- --strictPort"
+          ],
+          "parallel": true
+        }
+      }
+    }
+  },
   "devDependencies": {
     "@org/shop": "*"
   },

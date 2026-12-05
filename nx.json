@@ -1,0 +1,114 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "defaultBase": "main",
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "production": [
+      "default",
+      "!{projectRoot}/.eslintrc.json",
+      "!{projectRoot}/eslint.config.*",
+      "!{projectRoot}/**/*.{spec,test}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}",
+      "!{projectRoot}/**/*.{spec,test}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}.snap",
+      "!{projectRoot}/tsconfig.spec.json",
+      "!{projectRoot}/src/test-setup.{js,ts}",
+      "!{projectRoot}/test-setup.{js,ts}",
+      "!{projectRoot}/vitest.config.*"
+    ],
+    "sharedGlobals": ["{workspaceRoot}/cache-version.json"],
+    "unitTestPacing": [
+      "{workspaceRoot}/tools/test-delay/**/*",
+      { "env": "UNIT_TEST_CPU_SECONDS" },
+      { "env": "UNIT_TEST_SLEEP_MS" },
+      { "env": "UNIT_TEST_UNITS_PER_SECOND" },
+      { "env": "UNIT_TEST_BLOCKS" },
+      { "env": "UNIT_TEST_CPU_REPORT" }
+    ],
+    "browserTestEnvironment": [
+      { "env": "BASE_URL" },
+      { "env": "E2E_TEST_DURATION_MS" },
+      { "env": "E2E_TEST_CPU_SECONDS" },
+      { "env": "E2E_TEST_BLOCKS" },
+      { "env": "E2E_UNITS_PER_SECOND" }
+    ]
+  },
+  "plugins": ["@nx/playwright/plugin"],
+  "targetDefaults": {
+    "build": [
+      {
+        "cache": true,
+        "dependsOn": ["^build"],
+        "inputs": [
+          "production",
+          "^production",
+          "{workspaceRoot}/tsconfig.base.json"
+        ],
+        "outputs": ["{projectRoot}/dist"]
+      },
+      {
+        "filter": { "projects": ["@org/api"] },
+        "inputs": ["...", "{workspaceRoot}/tools/build-api.mjs"]
+      }
+    ],
+    "typecheck": [
+      {
+        "cache": true,
+        "dependsOn": ["^typecheck"],
+        "inputs": ["default", "^default", "{workspaceRoot}/tsconfig.base.json"],
+        "outputs": [
+          "{projectRoot}/{dist,out-tsc}/**/*.{d.ts,d.cts,d.mts,d.ts.map,d.cts.map,d.mts.map,tsbuildinfo}",
+          "{projectRoot}/*.tsbuildinfo"
+        ]
+      },
+      {
+        "filter": { "projects": ["@org/api", "@org/api-products"] },
+        "dependsOn": ["build", "^typecheck"]
+      }
+    ],
+    "lint": {
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/eslint.config.mjs",
+        "{workspaceRoot}/tools/eslint-rules/**/*"
+      ],
+      "outputs": []
+    },
+    "test": {
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": [
+        "default",
+        "^production",
+        "^{projectRoot}/tsconfig.spec.json",
+        "^{projectRoot}/tsconfig.storybook.json",
+        "{workspaceRoot}/tsconfig.base.json",
+        "{workspaceRoot}/tsconfig.json",
+        "unitTestPacing",
+        { "env": "CI" }
+      ],
+      "outputs": ["{projectRoot}/test-output"]
+    },
+    "e2e": {
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/tsconfig.base.json",
+        "{workspaceRoot}/tsconfig.json",
+        "{workspaceRoot}/tools/run-e2e.mjs",
+        "browserTestEnvironment",
+        { "env": "CI" }
+      ],
+      "outputs": ["{projectRoot}/test-output"]
+    },
+    "e2e-ci": {
+      "inputs": ["...", "browserTestEnvironment"]
+    },
+    "e2e-ci--*/**": {
+      "dependsOn": ["...", "^build"],
+      "inputs": ["...", "browserTestEnvironment"]
+    }
+  }
+}

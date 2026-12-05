@@ -4,6 +4,7 @@ node_modules
 **/test-output
 **/*.tsbuildinfo
 .turbo
+.nx
 .agents
 .claude
 .codex
