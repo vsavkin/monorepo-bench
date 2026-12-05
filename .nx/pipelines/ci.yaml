@@ -18,23 +18,24 @@ workflows:
     init-steps:
       - name: Checkout
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/checkout/main.yaml'
-      - name: Restore Node Modules Cache
+      - name: Restore npm Download Cache
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/cache/main.yaml'
         inputs:
           key: 'package-lock.json|yarn.lock|pnpm-lock.yaml|patches/**|.yarn/patches/**'
-          paths: 'node_modules'
+          paths: '~/.npm'
           base-branch: 'main'
       - name: Restore Browser Binary Cache
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/cache/main.yaml'
         inputs:
           key: 'package-lock.json|yarn.lock|pnpm-lock.yaml|"browsers"'
-          paths: |
-            '../.cache/Cypress'
+          paths: '~/.cache/ms-playwright'
           base-branch: 'main'
       - name: Install Node
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-node/main.yaml'
       - name: Install Node Modules
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-node-modules/main.yaml'
+        inputs:
+          npm_legacy_install: 'false'
       - name: Install Browsers (if needed)
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-browsers/main.yaml'
     workers:
