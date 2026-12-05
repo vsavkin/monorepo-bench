@@ -47,15 +47,18 @@ workflows:
       NODE_VERSION: '24'
       CI_RUNNER: 'GHA'
     steps:
-      # From .github/workflows/ci-nx.yml (job build); .github/workflows/ci-nx.yml (job typecheck); .github/workflows/ci-nx.yml (job lint); .github/workflows/ci-nx.yml (job test); .github/workflows/ci-nx.yml (job e2e)
-      - name: 'Run affected build, typecheck, lint, test, e2e-ci'
-        script: |
-          npx nx affected -t build typecheck lint test e2e-ci
-      # From .github/workflows/ci-nx.yml (job format-check)
-      - name: 'Run format:check'
-        script: |
-          npm run format:check
-      # From .github/workflows/ci-nx.yml (job validate)
-      - name: 'Run validate for @org/source'
-        script: |
-          npx nx run-many -t validate -p @org/source
+      - group-name: CI checks
+        parallel: true
+        steps:
+          # From .github/workflows/ci-nx.yml (job build); .github/workflows/ci-nx.yml (job typecheck); .github/workflows/ci-nx.yml (job lint); .github/workflows/ci-nx.yml (job test); .github/workflows/ci-nx.yml (job e2e)
+          - name: 'Run affected build, typecheck, lint, test, e2e-ci'
+            script: |
+              npx nx affected -t build typecheck lint test e2e-ci
+          # From .github/workflows/ci-nx.yml (job format-check)
+          - name: 'Run format:check'
+            script: |
+              npm run format:check
+          # From .github/workflows/ci-nx.yml (job validate)
+          - name: 'Run validate for @org/source'
+            script: |
+              npx nx run-many -t validate -p @org/source
