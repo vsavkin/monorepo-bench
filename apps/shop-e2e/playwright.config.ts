@@ -3,7 +3,13 @@ import { resolve } from 'node:path';
 const workspaceRoot = resolve(__dirname, '../..');
 
 // For CI, you may want to set BASE_URL to the deployed application.
-const baseURL = process.env['BASE_URL'] || 'http://localhost:4200';
+const localBaseURL = 'http://localhost:4200';
+const baseURL = process.env['BASE_URL'] || localBaseURL;
+const nxServerCommand =
+  process.env.NX_E2E_SERVERS === 'true' && baseURL === localBaseURL
+    ? 'npx nx run @org/shop-e2e:e2e-serve'
+    : undefined;
+const reuseExistingServer = nxServerCommand !== undefined || !process.env.CI;
 
 /**
  * Read environment variables from file.
@@ -36,15 +42,17 @@ export default defineConfig({
   /* Run your local dev server before starting the tests */
   webServer: [
     {
-      command: 'node apps/api/dist/main.js',
+      command: nxServerCommand ?? 'node apps/api/dist/main.js',
       url: 'http://localhost:3333/api/products',
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer,
       cwd: workspaceRoot,
     },
     {
-      command: 'npm exec vite preview -- --config apps/shop/vite.config.mts',
+      command:
+        nxServerCommand ??
+        'npm exec vite preview -- --config apps/shop/vite.config.mts',
       url: baseURL,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer,
       cwd: workspaceRoot,
     },
   ],
