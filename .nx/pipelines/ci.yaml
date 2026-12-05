@@ -12,9 +12,8 @@ triggers:
 workflows:
   main:
     # Add more setup here (like Rust or Java) so workers get it too.
-    # Copied from the linux-large-js launch template.
     # https://nx.dev/docs/kb/launch-templates
-    resource-class: 'docker_linux_amd64/large'
+    resource-class: 'docker_linux_amd64/medium'
     image: 'ubuntu24.04-node24.22-v2'
     init-steps:
       - name: Checkout
@@ -38,14 +37,13 @@ workflows:
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-node-modules/main.yaml'
       - name: Install Browsers (if needed)
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-browsers/main.yaml'
-    # Tasks run on main plus 3 workers like this machine.
-    # Workers start with every run, so large runs finish sooner and runs usually use more credits.
-    # Remove workers to run on one machine.
-    # https://nx.dev/docs/reference/nx-cloud/ci-config#jobsjobworkers
-    workers: 3
+    workers:
+      medium: 2
+      large: 6
+      stop-after: [e2e-ci]
     env:
       NODE_VERSION: '24'
-      CI_RUNNER: 'GHA'
+      NX_CLOUD_DISABLE_BUFFER_TASK_COMPLETIONS: 'true'
     steps:
       - group-name: CI checks
         parallel: true
@@ -61,4 +59,4 @@ workflows:
           # From .github/workflows/ci-nx.yml (job validate)
           - name: 'Run validate for @org/source'
             script: |
-              npx nx run-many -t validate -p @org/source
+              npm run validate
