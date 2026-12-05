@@ -32,6 +32,14 @@ workflows:
           base-branch: 'main'
       - name: Install Node
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-node/main.yaml'
+      - name: Print CPU information
+        script: |
+          printf 'CPUs available to the process: %s\n' "$(nproc)"
+          LC_ALL=C lscpu | sed -nE '/^(Architecture|CPU\(s\)|Vendor ID|Model name|CPU family|Model|Stepping|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)|CPU max MHz|CPU min MHz|Hypervisor vendor|Virtualization type):/p'
+          if [ -r /sys/fs/cgroup/cpu.max ]; then
+            printf 'Cgroup CPU quota and period (microseconds): '
+            cat /sys/fs/cgroup/cpu.max
+          fi
       - name: Install Node Modules
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-node-modules/main.yaml'
         inputs:
