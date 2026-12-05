@@ -110,5 +110,7 @@
       "dependsOn": ["...", "^build"],
       "inputs": ["...", "browserTestEnvironment"]
     }
-  }
+  },
+  "nxCloudId": "6b1475a156a5694958820d76",
+  "nxCloudUrl": "https://snapshot.nx.app"
 }
