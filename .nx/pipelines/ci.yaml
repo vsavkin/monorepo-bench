@@ -36,6 +36,9 @@ workflows:
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-node-modules/main.yaml'
         inputs:
           npm_legacy_install: 'false'
+        env:
+          npm_config_timing: 'true'
+          npm_config_loglevel: http
       - name: Install Browsers (if needed)
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-browsers/main.yaml'
     workers:
