@@ -110,5 +110,7 @@
       "dependsOn": ["...", "^build"],
       "inputs": ["...", "browserTestEnvironment"]
     }
-  }
+  },
+  "bust": 10,
+  "nxCloudId": "6b14771f29dc416e4349ca67"
 }
