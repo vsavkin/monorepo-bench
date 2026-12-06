@@ -1,3 +1,5 @@
+// @nx-ignore-server-inputs
+
 import { expect, test } from '@playwright/test';
 import {
   SUBSCRIPTIONS_DASHBOARD_FEATURE,

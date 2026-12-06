@@ -1,3 +1,5 @@
+// @nx-ignore-server-inputs
+
 import { expect, test } from '@playwright/test';
 import {
   PREORDERS_INSIGHTS_FEATURE,

@@ -52,6 +52,10 @@ workflows:
     workers:
       medium: 2
       large: 6
+      scheduling-constraints:
+        - targets: ['e2e-ci--*/**']
+          cannot-run-with:
+            - targets: ['e2e-ci--*/**']
       stop-after: [e2e-ci]
     env:
       NODE_VERSION: '24'

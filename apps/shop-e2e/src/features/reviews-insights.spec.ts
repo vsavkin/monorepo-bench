@@ -1,3 +1,5 @@
+// @nx-ignore-server-inputs
+
 import { expect, test } from '@playwright/test';
 import {
   REVIEWS_INSIGHTS_FEATURE,
