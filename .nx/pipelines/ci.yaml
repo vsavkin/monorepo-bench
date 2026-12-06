@@ -13,7 +13,7 @@ workflows:
   main:
     # Add more setup here (like Rust or Java) so workers get it too.
     # https://nx.dev/docs/kb/launch-templates
-    resource-class: 'docker_linux_amd64/medium'
+    resource-class: 'vm-agents-4'
     image: 'ubuntu24.04-node24.22-v2'
     init-steps:
       - name: Checkout
