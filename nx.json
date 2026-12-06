@@ -111,7 +111,7 @@
       "inputs": ["...", "browserTestEnvironment"]
     }
   },
-  "bust": 1,
+  "bust": 2,
   "nxCloudId": "6b14c15785c39dd9cbbeb7c6",
   "nxCloudUrl": "https://snapshot.nx.app"
 }
