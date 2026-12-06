@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://cloud.nx.app/nx-cloud/static/schemas/workflow.schema.json
+# Built from what your GitHub Actions CI runs (.github/workflows/ci-nx.yml).
+# Review the steps before merging.
+triggers:
+  pull-requests:
+    event: PR
+    branches: ['main']
+  pushes:
+    event: PUSH
+    branches: ['main']
+
+workflows:
+  main:
+    # Add more setup here (like Rust or Java) so workers get it too.
+    # https://nx.dev/docs/kb/launch-templates
+    resource-class: 'docker_linux_amd64/medium'
+    image: 'ubuntu24.04-node24.22-v2'
+    init-steps:
+      - name: Checkout
+        uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/checkout/main.yaml'
+      - name: Restore npm Download Cache
+        uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/cache/main.yaml'
+        inputs:
+          key: 'package-lock.json|yarn.lock|pnpm-lock.yaml|patches/**|.yarn/patches/**'
+          paths: '~/.npm'
+          base-branch: 'main'
+      - name: Restore Browser Binary Cache
+        uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/cache/main.yaml'
+        inputs:
+          key: 'package-lock.json|yarn.lock|pnpm-lock.yaml|"browsers"'
+          paths: '~/.cache/ms-playwright'
+          base-branch: 'main'
+      - name: Install Node
+        uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-node/main.yaml'
+      - name: Print CPU information
+        script: |
+          printf 'CPUs available to the process: %s\n' "$(nproc)"
+          LC_ALL=C lscpu | sed -nE '/^(Architecture|CPU\(s\)|Vendor ID|Model name|CPU family|Model|Stepping|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)|CPU max MHz|CPU min MHz|Hypervisor vendor|Virtualization type):/p'
+          if [ -r /sys/fs/cgroup/cpu.max ]; then
+            printf 'Cgroup CPU quota and period (microseconds): '
+            cat /sys/fs/cgroup/cpu.max
+          fi
+      - name: Install Node Modules
+        uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-node-modules/main.yaml'
+        inputs:
+          npm_legacy_install: 'false'
+        env:
+          npm_config_timing: 'true'
+          npm_config_loglevel: http
+      - name: Install Browsers (if needed)
+        uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-browsers/main.yaml'
+    workers:
+      medium: 2
+      large: 6
+      stop-after: [e2e-ci]
+    env:
+      NODE_VERSION: '24'
+      NX_CLOUD_DISABLE_BUFFER_TASK_COMPLETIONS: 'true'
+    steps:
+      - group-name: CI checks
+        parallel: true
+        steps:
+          # From .github/workflows/ci-nx.yml (job build); .github/workflows/ci-nx.yml (job typecheck); .github/workflows/ci-nx.yml (job lint); .github/workflows/ci-nx.yml (job test); .github/workflows/ci-nx.yml (job e2e)
+          - name: 'Run affected build, typecheck, lint, test, e2e-ci'
+            script: |
+              npx nx affected -t build typecheck lint test e2e-ci
+          # From .github/workflows/ci-nx.yml (job format-check)
+          - name: 'Run format:check'
+            script: |
+              npm run format:check
+          # From .github/workflows/ci-nx.yml (job validate)
+          - name: 'Run validate for @org/source'
+            script: |
+              npm run validate

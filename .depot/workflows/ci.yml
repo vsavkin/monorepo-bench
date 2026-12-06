@@ -102,7 +102,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --timing --loglevel=http
       - name: Check Hardware Specs
         run: |
           echo "=== CPU CORES ==="
